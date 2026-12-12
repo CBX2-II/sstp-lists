@@ -10,6 +10,9 @@ env:
 on:
   workflow_dispatch:   # 只手动触发
 
+  schedule:
+    - cron: "0 */4 * * *"
+
 permissions:
   contents: write
 
