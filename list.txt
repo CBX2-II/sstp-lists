@@ -17,7 +17,7 @@ vpn:vpn@vpn255126195.opengw.net:1989:RU:r
 vpn:vpn@vpn610865508.opengw.net:1281:RU:r
 vpn:vpn@vpn512361514.opengw.net:1803:VN:r
 vpn429908594.opengw.net:995:KR:r
-snmarron.opengw.net:992:FR:r
+snmarron.opengw.net:992:FR:d
 vpn:vpn@vpn711677985.opengw.net:1730:JP:r
 vpn453085161.opengw.net:443:JP:r
 vpn135305760.opengw.net:443:AT:m
@@ -79,7 +79,7 @@ vpn153644369.opengw.net:995:KR:r
 vpn638925359.opengw.net:1465:JP:r
 vpn754181090.opengw.net:995:KR:r
 vpn898813861.opengw.net:995:KR:r
-vpn903139513.opengw.net:1653:JP:d
+vpn903139513.opengw.net:1653:JP:r
 vpn828641621.opengw.net:995:KR:r
 vpn946111499.opengw.net:1301:KR:r
 vpn494800987.opengw.net:1390:JP:r
@@ -95,7 +95,7 @@ public-vpn-204.opengw.net:443:JP:d
 vpn893442734.opengw.net:1890:KR:r
 vpn953025003.opengw.net:1520:JP:r
 vpn176878445.opengw.net:1393:JP:r
-vpn284634898.opengw.net:1383:ES:m
+vpn284634898.opengw.net:1383:ES:r
 vpn433091939.opengw.net:1430:JP:r
 vpn871038610.opengw.net:1403:KR:r
 vpn742959484.opengw.net:1501:KR:r
@@ -124,11 +124,11 @@ vpn146126089.opengw.net:1999:JP:r
 vpn182198697.opengw.net:1414:GB:r
 vpn940419998.opengw.net:1775:JP:r
 vpn744049880.opengw.net:1896:RU:r
-vpn398736484.opengw.net:1723:IT:r
+vpn398736484.opengw.net:1723:IT:d
 vpn667888734.opengw.net:443:MY:r
 vpn942711940.opengw.net:1431:HK:r
 fing.opengw.net:992:SA:r
-vpn438512076.opengw.net:1636:NL:m
+vpn438512076.opengw.net:1636:NL:r
 vpn568234833.opengw.net:1718:US:r
 vpn187430919.opengw.net:995:HK:r
 vpn198087287.opengw.net:1384:NL:r
@@ -140,7 +140,7 @@ vpn905381059.opengw.net:1671:GB:r
 vpn559841433.opengw.net:1474:JP:r
 vpn202976802.opengw.net:5555:RU:r
 vpn953698594.opengw.net:1404:JP:r
-vpn448129650.opengw.net:1625:KR:d
+vpn448129650.opengw.net:1625:KR:r
 vpn902069438.opengw.net:1984:RU:r
 vpn809432043.opengw.net:1909:CZ:r
 vpn282026883.opengw.net:1341:JP:r
