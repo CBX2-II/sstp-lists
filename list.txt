@@ -51,7 +51,7 @@ vpn771618885.opengw.net:1722:JP:r
 vpn845193678.opengw.net:1626:JP:r
 vpn236138998.opengw.net:1381:KR:r
 vpn375744795.opengw.net:1602:KR:r
-2i6.opengw.net:443:JP:r
+2i6.opengw.net:443:JP:d
 vpn387193944.opengw.net:995:KR:r
 vpn514703500.opengw.net:1754:TH:r
 wams.opengw.net:992:AE:r
