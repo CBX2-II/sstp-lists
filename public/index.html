@@ -2,7 +2,7 @@
 <html lang="zh">
 <head>
 <meta charset="utf-8" />
-<meta name="description" content="手动更新的 SSTP 节点列表" />
+<meta name="description" content="定时更新的 SSTP 节点列表" />
 <title>SSTP List</title>
 <link rel="stylesheet" href="https://cb-x2-jun.github.io/flag-icons/css/flag-icons.min.css"/>
 <style>
@@ -117,6 +117,10 @@ button {
     <select id="portSelect"><option value="">选择端口</option></select>
     <div id="portTags" class="tags"></div>
   </div>
+  <div class="select-box">ASN：
+    <select id="asnSelect"><option value="">选择 ASN</option></select>
+    <div id="asnTags" class="tags"></div>
+  </div>
   <div class="select-box">排序：
     <select id="sortSelect">
       <option value="default">默认（文件顺序）</option>
@@ -156,8 +160,17 @@ let data = [];
 const selectedCountries = new Set();
 const selectedTypes     = new Set();
 const selectedPorts     = new Set();
+const selectedAsns      = new Set();
 let sortMethod = 'default';
 const TYPE_MAP = { d: '机房', r: '住宅', m: '移动' };
+
+/* 计数缓存（按全量数据统计） */
+const countryCounts = new Map();   // country_cn -> 数量
+const asnCounts     = new Map();   // asn -> { asn, name, count }
+
+/* ASN 工具函数 */
+const fmtAsn = a => /^as/i.test(String(a)) ? String(a) : 'AS' + a;
+const asnNum = a => parseInt(String(a).replace(/\D/g, ''), 10) || 0;
 
 fetch('sstps.json')
   .then(r => r.json())
@@ -168,40 +181,81 @@ fetch('sstps.json')
   .catch(e => document.getElementById('stats').textContent = '加载失败：' + e);
 
 function init() {
-  [...new Set(data.map(i => i.country_cn))].sort()
-    .forEach(c => countrySelect.add(new Option(c, c)));
+  /* ---- 国家：数量从多到少，一样多按中文拼音 ---- */
+  const cmap = new Map();
+  data.forEach(i => {
+    if (!i.country_cn) return;
+    cmap.set(i.country_cn, (cmap.get(i.country_cn) || 0) + 1);
+  });
+  [...cmap.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh'))
+    .forEach(([c, n]) => {
+      countryCounts.set(c, n);
+      countrySelect.add(new Option(`${c} (${n})`, c));
+    });
+
+  /* ---- 类别 ---- */
   ['d', 'r', 'm'].forEach(t => {
     if (data.some(i => i.type === t)) typeSelect.add(new Option(TYPE_MAP[t], t));
   });
+
+  /* ---- 端口 ---- */
   [...new Set(data.map(i => i.port))].sort((a, b) => a - b)
     .forEach(p => portSelect.add(new Option(p, p)));
+
+  /* ---- ASN：数量从多到少，一样多 ASN 编号小的在前 ---- */
+  const amap = new Map();
+  data.forEach(i => {
+    if (!i.asn) return;
+    const key = String(i.asn);
+    const cur = amap.get(key) || { asn: key, name: i.as_name || '', count: 0 };
+    cur.count++;
+    if (!cur.name && i.as_name) cur.name = i.as_name;
+    amap.set(key, cur);
+  });
+  [...amap.values()]
+    .sort((a, b) => b.count - a.count || asnNum(a.asn) - asnNum(b.asn))
+    .forEach(a => {
+      asnCounts.set(a.asn, a);
+      asnSelect.add(new Option(`${fmtAsn(a.asn)}${a.name ? ' ' + a.name : ''} (${a.count})`, a.asn));
+    });
 }
 
 countrySelect.onchange = e => e.target.value && (selectedCountries.add(e.target.value), e.target.value = '', renderTags(), render());
 typeSelect.onchange    = e => e.target.value && (selectedTypes.add(e.target.value),     e.target.value = '', renderTags(), render());
 portSelect.onchange    = e => e.target.value && (selectedPorts.add(e.target.value),     e.target.value = '', renderTags(), render());
+asnSelect.onchange     = e => e.target.value && (selectedAsns.add(e.target.value),      e.target.value = '', renderTags(), render());
 sortSelect.onchange    = e => (sortMethod = e.target.value, render());
 
 function renderTags() {
   renderTagGroup('countryTags', selectedCountries, 'country');
   renderTagGroup('typeTags',    selectedTypes,     'type');
   renderTagGroup('portTags',    selectedPorts,     'port');
+  renderTagGroup('asnTags',     selectedAsns,      'asn');
 }
+
+function labelFor(kind, v) {
+  if (kind === 'country') {
+    const code = data.find(i => i.country_cn === v)?.country;
+    const flag = code ? `<span class="fi fi-${code.toLowerCase()}"></span>` : '';
+    return `${flag}${v} (${countryCounts.get(v) || 0})`;
+  }
+  if (kind === 'type') return TYPE_MAP[v] || v;
+  if (kind === 'asn') {
+    const info = asnCounts.get(v);
+    return `${fmtAsn(v)}${info?.name ? ' ' + info.name : ''} (${info?.count || 0})`;
+  }
+  return v; // port 等
+}
+
 function renderTagGroup(id, set, kind) {
   const box = document.getElementById(id);
   box.innerHTML = '';
   [...set].forEach(v => {
     const t = document.createElement('div');
     t.className = 'tag';
-    let label = v, flag = '';
-    if (kind === 'country') {
-      const code = data.find(i => i.country_cn === v)?.country;
-      if (code) flag = `<span class="fi fi-${code.toLowerCase()}"></span>`;
-    } else if (kind === 'type') {
-      label = TYPE_MAP[v] || v;
-    }
-    t.innerHTML = `${flag}${label}<span class="rm">×</span>`;
-    t.lastChild.onclick = () => (set.delete(v), renderTags(), render());
+    t.innerHTML = `${labelFor(kind, v)}<span class="rm">×</span>`;
+    t.querySelector('.rm').onclick = () => (set.delete(v), renderTags(), render());
     box.appendChild(t);
   });
 }
@@ -230,7 +284,8 @@ function getFiltered() {
   return data.filter(i =>
     (!selectedCountries.size || selectedCountries.has(i.country_cn)) &&
     (!selectedTypes.size     || selectedTypes.has(i.type)) &&
-    (!selectedPorts.size     || selectedPorts.has(String(i.port)))
+    (!selectedPorts.size     || selectedPorts.has(String(i.port))) &&
+    (!selectedAsns.size      || selectedAsns.has(String(i.asn)))
   );
 }
 
@@ -252,7 +307,7 @@ function render() {
       ? `新节点（测试<3）`
       : `${(i.success / i.total * 100).toFixed(1)}% (${i.success}/${i.total})`;
     const copyVal = `${i.user}:${i.pass}@${i.host}:${i.port}`;
-    const asnText = i.asn ? `${i.asn}${i.as_name ? ' ' + i.as_name : ''}` : '—';
+    const asnText = i.asn ? `${fmtAsn(i.asn)}${i.as_name ? ' ' + i.as_name : ''}` : '—';
     const typeText = TYPE_MAP[i.type] || i.type || '—';
 
     tbody.insertAdjacentHTML('beforeend', `
